@@ -1,0 +1,708 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f4c81">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="My Crew App">
+<title>My Crew App — Labor Allocation</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c81'/%3E%3Ctext x='50%25' y='56%25' font-size='34' text-anchor='middle' fill='%23fff'%3E%F0%9F%91%B7%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f4c81'/%3E%3Ctext x='50%25' y='56%25' font-size='34' text-anchor='middle' fill='%23fff'%3E%F0%9F%91%B7%3C/text%3E%3C/svg%3E">
+<link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22My%20Crew%20App%22%2C%22short_name%22%3A%22CrewApp%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23f1f5f9%22%2C%22theme_color%22%3A%22%230f4c81%22%7D">
+<style>
+:root{
+  --primary:#0f4c81;--primary-dark:#0a355c;--accent:#f59e0b;
+  --bg:#f1f5f9;--card:#ffffff;--border:#e2e8f0;
+  --text:#0f172a;--muted:#64748b;--ok:#16a34a;--danger:#dc2626;
+  --la:#2563eb;--ca:#d97706;--ms:#059669;--sf:#7c3aed;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);padding-bottom:calc(74px + env(safe-area-inset-bottom));}
+button,input,select,textarea{font-family:inherit;font-size:14px;}
+.app-header{background:linear-gradient(135deg,var(--primary),var(--primary-dark));color:#fff;padding:12px 14px 10px;position:sticky;top:0;z-index:40;box-shadow:0 2px 10px rgba(15,23,42,.18);}
+.header-top{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
+.brand{display:flex;align-items:center;gap:9px;min-width:0;}
+.brand-icon{width:38px;height:38px;border-radius:10px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.brand-text{min-width:0;}
+.brand-title{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;}
+.brand-sub{font-size:11.5px;opacity:.88;}
+.lang-switch{display:flex;background:rgba(255,255,255,.15);border-radius:999px;padding:3px;gap:2px;}
+.lang-btn{border:0;background:transparent;color:#e2e8f0;font-size:12px;font-weight:600;padding:5px 9px;border-radius:999px;cursor:pointer;}
+.lang-btn.active{background:#fff;color:var(--primary);}
+.date-bar{margin-top:9px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:6px 10px;}
+.date-bar label{font-size:12px;font-weight:600;opacity:.95;}
+.date-controls{display:flex;align-items:center;gap:6px;}
+.date-input{border:0;border-radius:7px;padding:5px 8px;background:#fff;color:var(--text);font-size:13px;font-weight:600;}
+.btn-today{border:0;border-radius:7px;padding:5px 10px;background:var(--accent);color:#0f172a;font-size:12px;font-weight:700;cursor:pointer;}
+.container{max-width:780px;margin:0 auto;padding:12px;}
+.tab-pane{display:none;}
+.tab-pane.active{display:block;}
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:13px;margin-bottom:12px;box-shadow:0 1px 4px rgba(15,23,42,.05);}
+.card-title{font-size:15px;font-weight:700;margin:0 0 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;}
+.muted{color:var(--muted);font-size:12.5px;}
+.ai-card{background:linear-gradient(135deg,#eff6ff,#fefce8);border-color:#bfdbfe;}
+.ai-row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;}
+.input,.select,.textarea{width:100%;padding:9px 10px;border:1px solid #cbd5e1;border-radius:9px;background:#fff;color:var(--text);}
+.textarea{min-height:60px;resize:vertical;}
+.btn{border:0;border-radius:9px;padding:9px 13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;}
+.btn-primary{background:var(--primary);color:#fff;}
+.btn-ok{background:var(--ok);color:#fff;}
+.btn-accent{background:var(--accent);color:#0f172a;}
+.btn-danger{background:var(--danger);color:#fff;}
+.btn-outline{background:#fff;color:var(--text);border:1px solid #cbd5e1;}
+.btn-sm{padding:6px 10px;font-size:12.5px;border-radius:8px;}
+.kpi-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-bottom:12px;}
+@media(min-width:560px){.kpi-grid{grid-template-columns:repeat(4,1fr);}}
+.kpi{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:11px;text-align:center;}
+.kpi-val{font-size:22px;font-weight:800;color:var(--primary);}
+.kpi-lbl{font-size:12px;color:var(--muted);margin-top:2px;}
+.seg-switch{display:flex;background:#e2e8f0;border-radius:10px;padding:3px;gap:3px;margin-bottom:10px;}
+.seg-btn{flex:1;border:0;background:transparent;padding:8px;border-radius:8px;font-weight:700;color:#334155;cursor:pointer;}
+.seg-btn.active{background:#fff;color:var(--primary);box-shadow:0 1px 3px rgba(0,0,0,.1);}
+.badge{display:inline-block;padding:2px 7px;border-radius:999px;font-size:11px;font-weight:700;color:#fff;}
+.badge-LA{background:var(--la);}
+.badge-CA{background:var(--ca);}
+.badge-MS{background:var(--ms);}
+.badge-SF{background:var(--sf);}
+.badge-abs{background:#94a3b8;}
+.emp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px;border:1px solid var(--border);border-radius:10px;margin-bottom:7px;background:#fff;cursor:pointer;}
+.emp-row:active{background:#f8fafc;}
+.emp-main{min-width:0;flex:1;}
+.emp-name{font-weight:700;font-size:14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.emp-sub{font-size:12px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.emp-hrs{font-weight:800;color:var(--primary);font-size:15px;text-align:end;white-space:nowrap;}
+.crew-card{border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px;background:#f8fafc;}
+.crew-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;gap:8px;}
+.crew-title{font-weight:800;font-size:14.5px;}
+.bar-row{margin-bottom:8px;}
+.bar-head{display:flex;justify-content:space-between;font-size:12.5px;font-weight:600;margin-bottom:3px;}
+.bar-track{height:9px;background:#e2e8f0;border-radius:999px;overflow:hidden;}
+.bar-fill{height:100%;border-radius:999px;}
+.form-grid{display:grid;grid-template-columns:1fr;gap:8px;}
+@media(min-width:520px){.form-grid-2{grid-template-columns:1fr 1fr;}}
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;}
+th,td{border:1px solid var(--border);padding:7px 8px;text-align:start;white-space:nowrap;}
+th{background:#f1f5f9;font-weight:700;}
+.chip{display:inline-flex;align-items:center;gap:4px;background:#e0f2fe;color:#075985;padding:3px 8px;border-radius:999px;font-size:11.5px;font-weight:600;margin:4px 4px 0 0;}
+.list-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--border);border-radius:9px;margin-bottom:6px;background:#fff;}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--border);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:50;box-shadow:0 -2px 10px rgba(15,23,42,.07);}
+.nav-btn{border:0;background:transparent;color:#64748b;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:4px 2px;cursor:pointer;}
+.nav-btn.active{color:var(--primary);}
+.nav-ico{font-size:19px;line-height:1;}
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:flex-end;justify-content:center;z-index:80;padding:12px;}
+@media(min-width:560px){.modal-bg{align-items:center;}}
+.modal-bg.open{display:flex;}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-width:480px;max-height:88vh;overflow-y:auto;padding:15px;}
+.history-item{border:1px solid var(--border);border-radius:10px;padding:8px 10px;margin-bottom:6px;background:#f8fafc;font-size:12.5px;}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:999px;font-size:12.5px;font-weight:700;box-shadow:0 6px 20px rgba(0,0,0,.28);display:none;max-width:92vw;text-align:center;z-index:100;}
+.toast.show{display:block;}
+.footer-copy{text-align:center;color:var(--muted);font-size:12px;padding:10px 4px 16px;}
+@media print{
+  .app-header .lang-switch,.app-header .btn-today,.bottom-nav,.no-print,.ai-card,.modal-bg,.toast{display:none!important;}
+  body{padding-bottom:0;background:#fff;}
+  .tab-pane{display:none!important;}
+  #tab-status{display:block!important;}
+  .card{box-shadow:none;break-inside:avoid;}
+}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<header class="app-header">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-icon">&#x1F477;</div>
+      <div class="brand-text">
+        <div id="hdrCompany" class="brand-title">My Construction Co.</div>
+        <div id="hdrContract" class="brand-sub">Contract: 201A26002</div>
+      </div>
+    </div>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+      <button type="button" class="lang-btn" data-lang="hi" onclick="setLang('hi')">&#x0939;&#x093F;&#x0902;</button>
+      <button type="button" class="lang-btn" data-lang="ar" onclick="setLang('ar')">&#x0639;&#x0631;&#x0628;&#x064A;</button>
+    </div>
+  </div>
+  <div class="date-bar">
+    <label for="activeDate" id="lblDate">Date</label>
+    <div class="date-controls">
+      <input type="date" id="activeDate" class="date-input" onchange="onDateChange()">
+      <button type="button" class="btn-today" id="btnToday" onclick="goToday()">Today</button>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <section id="tab-supervision" class="tab-pane active"></section>
+  <section id="tab-allocation" class="tab-pane"></section>
+  <section id="tab-status" class="tab-pane"></section>
+  <section id="tab-setup" class="tab-pane"></section>
+  <div id="footerCopy" class="footer-copy"></div>
+</main>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="supervision" onclick="switchTab('supervision')">
+    <span class="nav-ico">&#x1F4CB;</span><span id="navLblSup">Supervision</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="allocation" onclick="switchTab('allocation')">
+    <span class="nav-ico">&#x1F465;</span><span id="navLblAll">Allocation</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="status" onclick="switchTab('status')">
+    <span class="nav-ico">&#x1F4CA;</span><span id="navLblSta">Status</span>
+  </button>
+  <button type="button" class="nav-btn" data-tab="setup" onclick="switchTab('setup')">
+    <span class="nav-ico">&#x2699;&#xFE0F;</span><span id="navLblSet">Setup</span>
+  </button>
+</nav>
+
+<div id="empModal" class="modal-bg" onclick="if(event.target===this)closeModal()">
+  <div class="modal-box">
+    <div class="card-title">
+      <span id="mTitle">Employee Work Details</span>
+      <button type="button" class="btn btn-outline btn-sm" onclick="closeModal()">&#x2715;</button>
+    </div>
+    <div id="mSub" class="muted" style="margin-bottom:10px;"></div>
+    <div class="form-grid">
+      <div>
+        <label class="muted" id="mLblForeman">Foreman</label>
+        <select id="mForeman" class="select"></select>
+      </div>
+      <div style="display:flex;gap:10px;align-items:center;">
+        <label style="display:flex;align-items:center;gap:6px;font-weight:600;cursor:pointer;">
+          <input type="checkbox" id="mPresent"> <span id="mLblPresent">Present</span>
+        </label>
+        <div style="flex:1;">
+          <label class="muted" id="mLblHours">Hours</label>
+          <input type="number" id="mHours" class="input" min="0" max="24" step="0.5">
+        </div>
+      </div>
+      <div>
+        <label class="muted" id="mLblTask">Work / Task Done</label>
+        <input type="text" id="mTask" class="input">
+      </div>
+      <div style="display:flex;gap:8px;margin-top:4px;">
+        <button type="button" class="btn btn-primary" style="flex:1;" id="mBtnSave" onclick="saveEmpModal()">Save</button>
+        <button type="button" class="btn btn-outline" id="mBtnCancel" onclick="closeModal()">Cancel</button>
+      </div>
+    </div>
+    <hr style="border:0;border-top:1px solid var(--border);margin:14px 0;">
+    <div style="font-weight:700;font-size:13.5px;margin-bottom:8px;" id="mLblHistory">Recent Work Log</div>
+    <div id="mHistory"></div>
+  </div>
+</div>
+
+<input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none" onchange="handleJsonImport(event)">
+<input type="file" id="videoFileInput" accept="video/*,image/*" style="display:none" onchange="handleVideoAttach(event)">
+
+<script>
+const STORAGE_KEY = 'smartCrewApp_v1';
+const TRADES = ['LA', 'CA', 'MS', 'SF'];
+const TRADE_COLORS = { LA: '#2563eb', CA: '#d97706', MS: '#059669', SF: '#7c3aed' };
+
+const I18N = {
+  en: {
+    companyDefault: 'My Construction Co.',
+    contractPrefix: 'Contract',
+    dateLabel: 'Date',
+    today: 'Today',
+    navSupervision: 'Supervision',
+    navAllocation: 'Allocation',
+    navStatus: 'Status',
+    navSetup: 'Setup',
+    aiTitle: 'AI Smart Entry (Voice / Text / Clip)',
+    aiHint: 'Example: 1001 9 Excavation Block A  OR  1007 CA 9 Formwork',
+    aiPlaceholder: 'Speak or type ID, trade (LA/CA/MS/SF), hours & task...',
+    aiVoiceBtn: 'Voice',
+    aiListening: 'Listening...',
+    aiVoiceUnsupported: 'Voice input is not supported on this browser.',
+    aiVideoBtn: 'Attach Video',
+    aiVideoNote: 'Media log saved on device (name & time only).',
+    aiParseBtn: 'Apply',
+    aiAppliedToast: 'Allocation updated!',
+    aiParseError: 'Include at least one Employee ID (e.g. 1001 9 Excavation).',
+    searchPlaceholder: 'Search worker, ID, trade, foreman...',
+    byCrew: 'By Crew',
+    byEmployee: 'By Employee',
+    noCrewsFound: 'No matching workers or crews found.',
+    noAllocationYet: 'Not allocated for this date',
+    totalWorkers: 'Present',
+    totalHours: 'Total Hours',
+    foremenCount: 'Foremen',
+    masterWorkers: 'Total Team',
+    tradeBreakdown: 'Trade Breakdown (LA / CA / MS / SF)',
+    supTitle: 'Daily Supervision',
+    progressNote: 'Site Progress Note',
+    saveNote: 'Save Note',
+    noteSaved: 'Note saved!',
+    foreman: 'Foreman',
+    workers: 'Workers',
+    hours: 'hrs',
+    present: 'Present',
+    absent: 'Absent',
+    statusTitle: 'Daily Status & Export',
+    exportCsv: 'Export CSV (Excel)',
+    printReport: 'Print / PDF',
+    copyReport: 'Copy WhatsApp Text',
+    copiedToast: 'Report copied!',
+    backupJson: 'Backup JSON',
+    restoreJson: 'Restore JSON',
+    restoreSuccess: 'Backup restored!',
+    restoreError: 'Invalid backup file.',
+    dailyTable: 'Attendance & Work Sheet',
+    empNo: 'ID',
+    name: 'Name',
+    trade: 'Trade',
+    task: 'Work / Task Done',
+    setupTitle: 'Company & Team Setup',
+    companyLabel: 'Company Name',
+    contractLabel: 'Contract Number',
+    saveSettings: 'Save Company Info',
+    settingsSaved: 'Company info saved!',
+    manageForemen: 'Foremen List',
+    addForeman: 'Add Foreman',
+    foremanNamePh: 'Foreman name',
+    manageWorkers: 'Workers Master List (Sample data included — edit anytime)',
+    addWorker: 'Add Worker',
+    empNoPh: 'Emp ID (e.g. 1007)',
+    empNamePh: 'Worker name',
+    defHoursPh: 'Default hrs',
+    add: 'Add',
+    del: 'Delete',
+    cannotDelLastForeman: 'Keep at least 1 foreman.',
+    dupEmpNo: 'Employee ID already exists.',
+    fillFields: 'Please fill required fields.',
+    resetData: 'Reset All Data',
+    resetConfirm: 'Reset all data back to default sample list?',
+    empWorkDetail: 'Employee Work Details',
+    tapWorkerToCheck: 'Tap any employee to check exact hours & work',
+    workDone: 'Work / Task Done',
+    workHistory: 'Recent Work Log',
+    save: 'Save',
+    cancel: 'Cancel',
+    savedToast: 'Saved!',
+    deletedToast: 'Deleted!',
+    noHistory: 'No past work logged yet.',
+    copyAllToToday: 'Copy Previous Day Allocation',
+    noPrevData: 'No earlier allocation found to copy.',
+    rightsReserved: 'All Rights Reserved.',
+    videoLogs: 'Attached Clips Log',
+    t_LA: 'Labor',
+    t_CA: 'Carpenter',
+    t_MS: 'Mason',
+    t_SF: 'Steel Fixer'
+  },
+  hi: {
+    companyDefault: 'मेरी कंस्ट्रक्शन कंपनी',
+    contractPrefix: 'कॉन्ट्रैक्ट',
+    dateLabel: 'तारीख',
+    today: 'आज',
+    navSupervision: 'सुपरविज़न',
+    navAllocation: 'एलोकेशन',
+    navStatus: 'स्टेटस',
+    navSetup: 'सेटअप',
+    aiTitle: 'AI स्मार्ट एंट्री (आवाज़ / टेक्स्ट / क्लिप)',
+    aiHint: 'उदाहरण: 1001 9 खुदाई ब्लॉक A  या  1007 CA 9 शटरिंग',
+    aiPlaceholder: 'बोलें या लिखें: ID, ट्रेड (LA/CA/MS/SF), घंटे और काम...',
+    aiVoiceBtn: 'बोलें',
+    aiListening: 'सुन रहा हूँ...',
+    aiVoiceUnsupported: 'इस ब्राउज़र में वॉइस इनपुट उपलब्ध नहीं है।',
+    aiVideoBtn: 'वीडियो जोड़ें',
+    aiVideoNote: 'क्लिप का नाम और समय फ़ोन में लॉग हो गया।',
+    aiParseBtn: 'लागू करें',
+    aiAppliedToast: 'एलोकेशन अपडेट हो गया!',
+    aiParseError: 'कम से कम एक Employee ID लिखें (जैसे 1001 9 खुदाई)।',
+    searchPlaceholder: 'वर्कर, ID, ट्रेड या फोरमैन खोजें...',
+    byCrew: 'क्रू के अनुसार',
+    byEmployee: 'एम्प्लॉई लिस्ट',
+    noCrewsFound: 'कोई क्रू या वर्कर नहीं मिला।',
+    noAllocationYet: 'इस तारीख का एलोकेशन नहीं है',
+    totalWorkers: 'उपस्थित',
+    totalHours: 'कुल घंटे',
+    foremenCount: 'फोरमैन',
+    masterWorkers: 'कुल टीम',
+    tradeBreakdown: 'ट्रेड विवरण (LA / CA / MS / SF)',
+    supTitle: 'दैनिक सुपरविज़न',
+    progressNote: 'साइट प्रोग्रेस नोट',
+    saveNote: 'नोट सेव करें',
+    noteSaved: 'नोट सेव हो गया!',
+    foreman: 'फोरमैन',
+    workers: 'वर्कर',
+    hours: 'घंटे',
+    present: 'उपस्थित',
+    absent: 'अनुपस्थित',
+    statusTitle: 'दैनिक रिपोर्ट और एक्सपोर्ट',
+    exportCsv: 'Excel (CSV) डाउनलोड',
+    printReport: 'प्रिंट / PDF',
+    copyReport: 'WhatsApp रिपोर्ट कॉपी',
+    copiedToast: 'रिपोर्ट कॉपी हो गई!',
+    backupJson: 'बैकअप (JSON)',
+    restoreJson: 'बैकअप वापस लाएं',
+    restoreSuccess: 'बैकअप वापस आ गया!',
+    restoreError: 'गलत बैकअप फाइल है।',
+    dailyTable: 'हाज़िरी और काम शीट',
+    empNo: 'ID',
+    name: 'नाम',
+    trade: 'ट्रेड',
+    task: 'किया गया काम',
+    setupTitle: 'कंपनी और टीम सेटअप',
+    companyLabel: 'कंपनी का नाम',
+    contractLabel: 'कॉन्ट्रैक्ट नंबर',
+    saveSettings: 'कंपनी जानकारी सेव करें',
+    settingsSaved: 'कंपनी जानकारी सेव हो गई!',
+    manageForemen: 'फोरमैन लिस्ट',
+    addForeman: 'फोरमैन जोड़ें',
+    foremanNamePh: 'फोरमैन का नाम',
+    manageWorkers: 'वर्कर मास्टर लिस्ट (सैंपल डेटा — कभी भी बदलें)',
+    addWorker: 'वर्कर जोड़ें',
+    empNoPh: 'ID (जैसे 1007)',
+    empNamePh: 'वर्कर का नाम',
+    defHoursPh: 'घंटे',
+    add: 'जोड़ें',
+    del: 'हटाएं',
+    cannotDelLastForeman: 'कम से कम 1 फोरमैन ज़रूरी है।',
+    dupEmpNo: 'यह Employee ID पहले से मौजूद है।',
+    fillFields: 'कृपया सभी ज़रूरी बॉक्स भरें।',
+    resetData: 'पूरा डेटा रीसेट करें',
+    resetConfirm: 'क्या आप पूरा डेटा शुरुआती सैंपल पर रीसेट करना चाहते हैं?',
+    empWorkDetail: 'एम्प्लॉई का काम विवरण',
+    tapWorkerToCheck: 'घंटे और काम देखने के लिए किसी एम्प्लॉई पर टैप करें',
+    workDone: 'किया गया काम',
+    workHistory: 'पिछले काम का रिकॉर्ड',
+    save: 'सेव करें',
+    cancel: 'रद्द करें',
+    savedToast: 'सेव हो गया!',
+    deletedToast: 'हटा दिया गया!',
+    noHistory: 'अभी कोई पुराना रिकॉर्ड नहीं है।',
+    copyAllToToday: 'पिछले दिन की लिस्ट कॉपी करें',
+    noPrevData: 'कॉपी करने के लिए पिछला डेटा नहीं मिला।',
+    rightsReserved: 'सर्वाधिकार सुरक्षित।',
+    videoLogs: 'जोड़ी गई क्लिप्स लॉग',
+    t_LA: 'लेबर',
+    t_CA: 'कारपेंटर',
+    t_MS: 'मेसन',
+    t_SF: 'स्टील फिक्सर'
+  },
+  ar: {
+    companyDefault: 'شركة الإنشاءات الخاصة بي',
+    contractPrefix: 'العقد',
+    dateLabel: 'التاريخ',
+    today: 'اليوم',
+    navSupervision: 'الإشراف',
+    navAllocation: 'التوزيع',
+    navStatus: 'الحالة',
+    navSetup: 'الإعدادات',
+    aiTitle: 'الإدخال الذكي (صوت / نص / فيديو)',
+    aiHint: 'مثال: 1001 9 حفر بلوك A أو 1007 CA 9 نجارة',
+    aiPlaceholder: 'تحدث أو اكتب الرقم والمهنة (LA/CA/MS/SF) والساعات والعمل...',
+    aiVoiceBtn: 'صوت',
+    aiListening: 'جارٍ الاستماع...',
+    aiVoiceUnsupported: 'الإدخال الصوتي غير مدعوم في هذا المتصفح.',
+    aiVideoBtn: 'إرفاق فيديو',
+    aiVideoNote: 'تم حفظ سجل المقطع (الاسم والوقت فقط) على الجهاز.',
+    aiParseBtn: 'تطبيق',
+    aiAppliedToast: 'تم تطبيق البيانات على الفريق!',
+    aiParseError: 'يرجى إدخال رقم موظف واحد على الأقل (مثال: 1001 9 حفر).',
+    searchPlaceholder: 'بحث بالاسم أو الرقم أو المهنة أو المشرف...',
+    byCrew: 'حسب الفريق',
+    byEmployee: 'قائمة العمال',
+    noCrewsFound: 'لا توجد فرق مطابقة للبحث.',
+    noAllocationYet: 'لا يوجد توزيع لهذا التاريخ',
+    totalWorkers: 'الحاضرون',
+    totalHours: 'إجمالي الساعات',
+    foremenCount: 'المشرفون',
+    masterWorkers: 'إجمالي الفريق',
+    tradeBreakdown: 'توزيع المهن (LA / CA / MS / SF)',
+    supTitle: 'الإشراف اليومي',
+    progressNote: 'ملاحظة تقدم العمل',
+    saveNote: 'حفظ الملاحظة',
+    noteSaved: 'تم حفظ الملاحظة!',
+    foreman: 'المشرف',
+    workers: 'العمال',
+    hours: 'ساعة',
+    present: 'حاضر',
+    absent: 'غائب',
+    statusTitle: 'التقرير اليومي والتصدير',
+    exportCsv: 'تصدير Excel (CSV)',
+    printReport: 'طباعة / PDF',
+    copyReport: 'نسخ تقرير واتساب',
+    copiedToast: 'تم نسخ التقرير!',
+    backupJson: 'نسخة احتياطية JSON',
+    restoreJson: 'استعادة النسخة',
+    restoreSuccess: 'تمت استعادة البيانات!',
+    restoreError: 'ملف غير صالح.',
+    dailyTable: 'كشف الحضور والأعمال',
+    empNo: 'الرقم',
+    name: 'الاسم',
+    trade: 'المهنة',
+    task: 'العمل المنجز',
+    setupTitle: 'إعدادات الشركة والفريق',
+    companyLabel: 'اسم الشركة',
+    contractLabel: 'رقم العقد',
+    saveSettings: 'حفظ بيانات الشركة',
+    settingsSaved: 'تم حفظ بيانات الشركة!',
+    manageForemen: 'قائمة المشرفين',
+    addForeman: 'إضافة مشرف',
+    foremanNamePh: 'اسم المشرف',
+    manageWorkers: 'قائمة العمال (بيانات تجريبية قابلة للتعديل)',
+    addWorker: 'إضافة عامل',
+    empNoPh: 'الرقم (مثال 1007)',
+    empNamePh: 'اسم العامل',
+    defHoursPh: 'الساعات',
+    add: 'إضافة',
+    del: 'حذف',
+    cannotDelLastForeman: 'يجب الاحتفاظ بمشرف واحد على الأقل.',
+    dupEmpNo: 'رقم الموظف موجود بالفعل.',
+    fillFields: 'يرجى تعبئة الحقول المطلوبة.',
+    resetData: 'إعادة ضبط البيانات',
+    resetConfirm: 'هل تريد إعادة ضبط جميع البيانات؟',
+    empWorkDetail: 'تفاصيل عمل الموظف',
+    tapWorkerToCheck: 'اضغط على أي موظف للتحقق من الساعات والعمل',
+    workDone: 'العمل المنجز',
+    workHistory: 'سجل الأعمال السابقة',
+    save: 'حفظ',
+    cancel: 'إلغاء',
+    savedToast: 'تم الحفظ!',
+    deletedToast: 'تم الحذف!',
+    noHistory: 'لا توجد سجلات سابقة.',
+    copyAllToToday: 'نسخ توزيع اليوم السابق',
+    noPrevData: 'لا توجد بيانات سابقة للنسخ.',
+    rightsReserved: 'جميع الحقوق محفوظة.',
+    videoLogs: 'سجل المقاطع المرفقة',
+    t_LA: 'عامل',
+    t_CA: 'نجار',
+    t_MS: 'بناء',
+    t_SF: 'حداد'
+  }
+};
+
+function todayStr() {
+  const d = new Date();
+  const p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+}
+
+function defaultState() {
+  const today = todayStr();
+  return {
+    lang: 'en',
+    company: 'My Construction Co.',
+    contract: '201A26002',
+    foremen: [
+      { id: 'f1', name: 'Rajesh Kumar' },
+      { id: 'f2', name: 'Salim Ahmed' }
+    ],
+    workers: [
+      { id: 'w1', empNo: '1001', name: 'Ramesh Yadav', trade: 'LA', foremanId: 'f1', defaultHours: 9 },
+      { id: 'w2', empNo: '1002', name: 'Suresh Verma', trade: 'CA', foremanId: 'f1', defaultHours: 9 },
+      { id: 'w3', empNo: '1003', name: 'Imran Khan', trade: 'MS', foremanId: 'f2', defaultHours: 9 },
+      { id: 'w4', empNo: '1004', name: 'Vikram Singh', trade: 'SF', foremanId: 'f2', defaultHours: 9 },
+      { id: 'w5', empNo: '1005', name: 'Dinesh Patel', trade: 'LA', foremanId: 'f1', defaultHours: 9 },
+      { id: 'w6', empNo: '1006', name: 'Tariq Ali', trade: 'MS', foremanId: 'f2', defaultHours: 9 }
+    ],
+    allocations: {
+      [today]: {
+        notes: {
+          f1: 'Block A excavation & formwork progress on schedule.',
+          f2: 'Boundary wall masonry & rebar tying.'
+        },
+        videoLog: [],
+        entries: {
+          w1: { foremanId: 'f1', present: true, hours: 9, task: 'Excavation — Block A' },
+          w2: { foremanId: 'f1', present: true, hours: 9, task: 'Slab formwork & shuttering' },
+          w3: { foremanId: 'f2', present: true, hours: 9, task: 'Blockwork masonry — Zone B' },
+          w4: { foremanId: 'f2', present: true, hours: 9, task: 'Column steel fixing' },
+          w5: { foremanId: 'f1', present: true, hours: 9, task: 'Material shifting & cleaning' },
+          w6: { foremanId: 'f2', present: true, hours: 9, task: 'Plastering ground floor' }
+        }
+      }
+    }
+  };
+}
+
+let state = loadState();
+let activeDate = todayStr();
+let activeTab = 'supervision';
+let allocView = 'employee';
+let allocSearch = '';
+let editingWorkerId = null;
+let toastTimer = null;
+let aiDraftText = '';
+let isListening = false;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.foremen) && Array.isArray(parsed.workers) && parsed.allocations) {
+        return parsed;
+      }
+    }
+  } catch (e) {}
+  const init = defaultState();
+  saveState(init);
+  return init;
+}
+
+function saveState(obj) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(obj || state)); } catch (e) {}
+}
+
+function t(k) {
+  return (I18N[state.lang] && I18N[state.lang][k]) || I18N.en[k] || k;
+}
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function getDay(date) {
+  if (!state.allocations[date]) {
+    state.allocations[date] = { notes: {}, videoLog: [], entries: {} };
+  }
+  const d = state.allocations[date];
+  if (!d.notes) d.notes = {};
+  if (!d.videoLog) d.videoLog = [];
+  if (!d.entries) d.entries = {};
+  return d;
+}
+
+function foremanName(id) {
+  const f = state.foremen.find(x => x.id === id);
+  return f ? f.name : '-';
+}
+
+function setLang(lang) {
+  state.lang = I18N[lang] ? lang : 'en';
+  saveState();
+  applyLangChrome();
+  renderAll();
+}
+
+function applyLangChrome() {
+  document.documentElement.lang = state.lang;
+  document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+  document.querySelectorAll('.lang-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === state.lang);
+  });
+  document.getElementById('hdrCompany').textContent = state.company || t('companyDefault');
+  document.getElementById('hdrContract').textContent = t('contractPrefix') + ': ' + (state.contract || '-');
+  document.getElementById('lblDate').textContent = t('dateLabel');
+  document.getElementById('btnToday').textContent = t('today');
+  document.getElementById('navLblSup').textContent = t('navSupervision');
+  document.getElementById('navLblAll').textContent = t('navAllocation');
+  document.getElementById('navLblSta').textContent = t('navStatus');
+  document.getElementById('navLblSet').textContent = t('navSetup');
+  document.getElementById('footerCopy').textContent = '© 2026 ' + (state.company || t('companyDefault')) + ' — ' + t('rightsReserved');
+}
+
+function switchTab(tab) {
+  activeTab = tab;
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'tab-' + tab));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  renderAll();
+}
+
+function onDateChange() {
+  const val = document.getElementById('activeDate').value;
+  if (val) {
+    activeDate = val;
+    renderAll();
+  }
+}
+
+function goToday() {
+  activeDate = todayStr();
+  document.getElementById('activeDate').value = activeDate;
+  renderAll();
+}
+
+function getDayStats(date) {
+  const d = state.allocations[date] || { entries: {} };
+  const tradeCounts = { LA: 0, CA: 0, MS: 0, SF: 0 };
+  const tradeHours = { LA: 0, CA: 0, MS: 0, SF: 0 };
+  let presentCount = 0;
+  let totalHours = 0;
+  state.workers.forEach(w => {
+    const e = d.entries && d.entries[w.id];
+    if (e && e.present) {
+      presentCount++;
+      const hrs = Number(e.hours) || 0;
+      totalHours += hrs;
+      if (tradeCounts[w.trade] !== undefined) {
+        tradeCounts[w.trade]++;
+        tradeHours[w.trade] += hrs;
+      }
+    }
+  });
+  return { presentCount, totalHours, tradeCounts, tradeHours };
+}
+
+function renderSupervision() {
+  const day = getDay(activeDate);
+  const st = getDayStats(activeDate);
+  let html = '';
+
+  html += `<div class="kpi-grid">
+    <div class="kpi"><div class="kpi-val">${st.presentCount}</div><div class="kpi-lbl">${esc(t('totalWorkers'))}</div></div>
+    <div class="kpi"><div class="kpi-val">${st.totalHours}</div><div class="kpi-lbl">${esc(t('totalHours'))}</div></div>
+    <div class="kpi"><div class="kpi-val">${state.foremen.length}</div><div class="kpi-lbl">${esc(t('foremenCount'))}</div></div>
+    <div class="kpi"><div class="kpi-val">${state.workers.length}</div><div class="kpi-lbl">${esc(t('masterWorkers'))}</div></div>
+  </div>`;
+
+  html += `<div class="card ai-card no-print">
+    <div class="card-title"><span>&#x2728; ${esc(t('aiTitle'))}</span></div>
+    <div class="muted">${esc(t('aiHint'))}</div>
+    <textarea id="aiInput" class="textarea" style="margin-top:8px;" placeholder="${esc(t('aiPlaceholder'))}" oninput="aiDraftText=this.value">${esc(aiDraftText)}</textarea>
+    <div class="ai-row">
+      <button type="button" class="btn btn-primary btn-sm" onclick="parseAI()">&#x2705; ${esc(t('aiParseBtn'))}</button>
+      <button type="button" class="btn btn-accent btn-sm" id="btnVoice" onclick="startVoice()">&#x1F3A4; ${esc(isListening ? t('aiListening') : t('aiVoiceBtn'))}</button>
+      <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('videoFileInput').click()">&#x1F3A5; ${esc(t('aiVideoBtn'))}</button>
+    </div>`;
+
+  if (day.videoLog.length > 0) {
+    html += `<div style="margin-top:8px;"><div class="muted">${esc(t('videoLogs'))}:</div>`;
+    day.videoLog.forEach(v => {
+      html += `<span class="chip">&#x1F3A5; ${esc(v.name)} (${esc(v.time)})</span>`;
+    });
+    html += `</div>`;
+  }
+  html += `</div>`;
+
+  html += `<div class="card"><div class="card-title"><span>${esc(t('supTitle'))}</span>
+    <button type="button" class="btn btn-outline btn-sm no-print" onclick="copyPreviousDay()">&#x1F4CB; ${esc(t('copyAllToToday'))}</button>
+  </div>`;
+
+  state.foremen.forEach(f => {
+    let cnt = 0, hrs = 0;
+    state.workers.forEach(w => {
+      const e = day.entries[w.id];
+      const fId = e ? e.foremanId : w.foremanId;
+      if (fId === f.id && e && e.present) { cnt++; hrs += Number(e.hours) || 0; }
+    });
+    const note = day.notes[f.id] || '';
+    html += `<div class="crew-card">
+      <div class="crew-head">
+        <div class="crew-title">&#x1F477; ${esc(f.name)}</div>
+        <div class="muted" style="font-weight:700;">${cnt}${esc(t('workers'))} &bull; ${hrs}${esc(t('hours'))}</div>
+      </div>
+      <label class="muted">${esc(t('progressNote'))}</label>
+      <textarea id="note-${esc(f.id)}" class="textarea" style="margin-top:4px;min-height:48px;">${esc(note)}</textarea>
+      <button type="button" class
